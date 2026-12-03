@@ -706,36 +706,52 @@ const P = {
     'Nunavut': ['Iqaluit', 'Rankin Inlet', 'Arviat']
 };
 
-// Elections for December 2026, January and February 2027
+// Verified Elections for December 2026 and all of 2027
 const EL = [
-    ['C', 'Yukon municipal elections', '2026-12-03'],
-    ['C', 'Green Party of New Brunswick leadership election', '2026-12-05'],
+    ['C', 'Green Party of New Brunswick leadership convention', '2026-12-05'],
     ['C', 'Six Canadian federal by-elections (ON, QC, SK)', '2026-12-07'],
-    ['C', 'Northwest Territories municipal elections', '2026-12-14'],
-    ['C', 'Greater Napanee Ward 3 municipal by-election (ON)', '2027-01-19'],
-    ['C', 'North Battleford municipal by-election (SK)', '2027-01-21'],
-    ['C', 'PEI NDP & PC leadership elections', '2027-02-07'],
-    ['C', 'Quebec Liberal Party leadership election', '2027-02-13'],
-    ['C', 'Mahone Bay municipal special election (NS)', '2027-02-14'],
-    ['C', 'Saint-Cyrille-de-Wendover municipal by-election (QC)', '2027-02-15'],
-    ['C', 'Cariboo Regional District Area A by-election (BC)', '2027-02-21'],
-    ['C', 'Lac-Sergent, Lyster & Saint-Donat municipal by-elections (QC)', '2027-02-22'],
-    ['C', 'County of Northern Lights municipal by-election (AB)', '2027-02-22'],
-    ['C', 'Chicoutimi provincial by-election (QC)', '2027-02-23'],
-    ['C', 'Montrose municipal by-election (BC)', '2027-02-28'],
+    ['C', 'Parry Sound–Muskoka federal by-election (ON · earliest possible)', '2027-01-18'],
+    ['C', 'Prince Edward Island general election (on or before)', '2027-10-04'],
+    ['C', 'Manitoba general election', '2027-10-05'],
+    ['C', 'Northwest Territories general election', '2027-10-05'],
+    ['C', 'Alberta general election (on or before)', '2027-10-18'],
+    ['C', 'Northwest Territories municipal elections', '2027-10-18'],
     ['W', 'Gambia presidential election', '2026-12-05'],
     ['W', 'Northern Cyprus parliamentary election', '2026-12-06'],
-    ['W', 'Fiji constitutional referendum', '2026-12-09'],
-    ['W', 'Haiti general election (Phase 1)', '2026-12-13'],
+    ['W', 'Fiji constitutional referendum (subject to parliamentary vote)', '2026-12-09'],
+    ['W', 'Transnistria presidential election', '2026-12-13'],
+    ['W', 'Dominica general election', '2026-12-16'],
     ['W', 'South Sudan general election', '2026-12-22'],
     ['W', 'Serbia presidential election', '2026-12-27'],
     ['W', 'Nigeria general election (Presidential & National Assembly)', '2027-01-16'],
     ['W', 'Kyrgyzstan presidential election', '2027-01-27'],
-    ['W', 'Germany presidential election', '2027-01-30'],
-    ['W', 'Nigeria governorship & state assembly elections', '2027-02-06'],
-    ['W', 'South Sudan general election (rescheduled)', '2027-02-11'],
-    ['W', 'Haiti general election (Phase 2)', '2027-02-21'],
-    ['W', 'El Salvador general election', '2027-02-28']
+    ['W', 'Germany presidential election (Federal Convention)', '2027-01-30'],
+    ['W', 'Fiji general election (on or before)', '2027-02-06'],
+    ['W', 'Cameroon parliamentary & municipal elections', '2027-02-07'],
+    ['W', 'Libya presidential & parliamentary elections', '2027-02-17'],
+    ['W', 'El Salvador presidential & legislative elections', '2027-02-28'],
+    ['W', 'Micronesia parliamentary election', '2027-03-02'],
+    ['W', 'Estonia parliamentary election', '2027-03-07'],
+    ['W', 'New South Wales state election (Australia)', '2027-03-13'],
+    ['W', 'Netherlands provincial elections', '2027-03-17'],
+    ['W', 'Gambia parliamentary election', '2027-04-10'],
+    ['W', 'France presidential election (1st round)', '2027-04-18'],
+    ['W', 'Finland parliamentary election', '2027-04-18'],
+    ['W', 'Burundi presidential election', '2027-05-03'],
+    ['W', 'United Kingdom local & Northern Ireland Assembly elections', '2027-05-06'],
+    ['W', 'Spain regional & municipal elections', '2027-05-23'],
+    ['W', 'Mexico legislative & state elections', '2027-06-06'],
+    ['W', 'Guatemala general election', '2027-06-27'],
+    ['W', 'Montenegro parliamentary election', '2027-06-30'],
+    ['W', 'Haiti general election (rescheduled)', '2027-07-18'],
+    ['W', 'Greece parliamentary election', '2027-07-25'],
+    ['W', 'Kenya general election', '2027-08-10'],
+    ['W', 'Angola general election', '2027-08-24'],
+    ['W', 'Palestine presidential & legislative elections', '2027-09-11'],
+    ['W', 'Slovakia parliamentary election', '2027-09-25'],
+    ['W', 'Argentina general election', '2027-10-24'],
+    ['W', 'Switzerland federal election', '2027-10-24'],
+    ['W', 'United States off-year gubernatorial & state elections', '2027-11-02']
 ];
 const BOC = ['2026-01-28', '2026-03-18', '2026-04-29', '2026-06-10', '2026-07-15', '2026-09-02', '2026-10-28', '2026-12-09'];
 let ca = { c: 0, s: 0, y: 0, w: '1d' };
@@ -838,21 +854,33 @@ function pCa() {
             live(cs[ca.y - 1] + ' City News', cs[ca.y - 1] + ' ' + p + ' news') + live(cs[ca.y - 1] + ' City Hall', cs[ca.y - 1] + ' city council') + A('Background', 'Wikipedia · ' + cs[ca.y - 1], WK(cs[ca.y - 1] + ' ' + p)));
     } else if (c === 'Elections') {
         const k = ca.s ? 'W' : 'C';
-        const today = new Date();
-        const unheldElections = EL.filter(e => e[0] === k && new Date(e[2] + 'T23:59:59') >= today).sort((a, b) => a[2] < b[2] ? -1 : 1);
+        const now = new Date();
+        const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        const twoMonthsMs = 60 * 864e5;
+        const ew = ca.w === '72h' ? '72h' : '1d';
+        const unheldElections = EL.filter(e => e[0] === k && e[2] >= todayStr).sort((a, b) => a[2] < b[2] ? -1 : 1);
         
         b = `<div class="seg"><button class="${ca.s == 0 ? 'on' : ''}" onclick="cS(0)">🇨🇦 Canada</button><button class="${ca.s == 1 ? 'on' : ''}" onclick="cS(1)">🌍 International</button></div>
-            <section class="card"><h2>${ca.s ? 'International' : 'Canada'} · Upcoming Elections (Next 2 Months)</h2>` +
+            <div class="seg"><button class="${ew == '1d' ? 'on' : ''}" onclick="cW('1d')">Last 24 h</button><button class="${ew == '72h' ? 'on' : ''}" onclick="cW('72h')">⏪ 72 h playback</button></div>
+            <section class="card"><h2>${ca.s ? 'International' : 'Canada'} · Upcoming 2026–2027 Elections</h2>` +
             (unheldElections.length ? unheldElections.map(e => {
                 const d = new Date(e[2] + 'T00:00:00');
-                return `<div class="ev"><b>${e[1]}</b><em class="Upcoming">Upcoming</em><small>${d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</small></div>`;
-            }).join('') : `<p style="color:var(--mu);margin:0;font-size:14px;">No upcoming elections scheduled in the immediate 2-month window.</p>`) +
-            `<small style="margin-top:10px">Scheduled dates; check live feeds for ongoing developments.</small></section>` +
+                const isNext2Mo = (d - now) <= twoMonthsMs;
+                const badge = isNext2Mo ? 'Imminent · Next 2 Mo' : 'Upcoming';
+                return `<div class="ev"><b>${e[1]}</b><em class="${isNext2Mo ? 'Upcoming' : ''}">${badge}</em><small>${d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</small></div>`;
+            }).join('') : `<p style="color:var(--mu);margin:0;font-size:14px;">No upcoming elections currently scheduled.</p>`) +
+            `<small style="margin-top:10px">Verified 2026–2027 schedule; check live feeds below for next-2-months coverage.</small></section>` +
             (ca.s ? 
-                live('World Elections Headlines', 'world elections', '2d')
+                live('Gambia presidential election', 'Gambia presidential election Barrow Darboe', ew) +
+                live('Serbia snap presidential election', 'Serbia presidential election December 27 Saicic', ew) +
+                live('South Sudan & Fiji upcoming votes', 'South Sudan general election OR Fiji constitutional referendum', ew) +
+                live('Nigeria & Germany January 2027 elections', 'Nigeria 2027 general election OR Germany presidential election 2027', ew) +
+                live('Global elections & 2027 ballot watch', 'world elections 2027', ew)
                 : 
                 A('Elections Canada Official Portal', 'By-elections, voter registration & calendar', 'https://www.elections.ca') +
-                live('Yukon municipal election updates', 'Yukon municipal election updates', '2d')
+                live('December 7 Canadian federal by-elections', 'Brantford-Brant South Laurier-Sainte-Marie Rosemont-La Petite-Patrie Yorkton-Melville by-election', ew) +
+                live('Parry Sound–Muskoka federal by-election', 'Parry Sound-Muskoka by-election', ew) +
+                live('NB Green Party leadership & Canadian provincial elections', 'New Brunswick Green leadership Megan Mitton OR Alberta Manitoba PEI election 2027', ew)
             );
     } else if (c === 'Active Wars') {
         b = `<div class="seg"><button class="${ca.s == 0 ? 'on' : ''}" onclick="cS(0)">Strategic Updates</button><button class="${ca.s == 1 ? 'on' : ''}" onclick="cS(1)">Canadian Military</button></div>`;
