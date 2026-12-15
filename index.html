@@ -462,9 +462,51 @@ nav .on {
     padding: 3px 8px;
     border-radius: 12px;
 }
+
+/* Christmas Theme Accents */
+.xmas-garland {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #c62828 0 18px, #f5f5f5 18px 24px, #1e8a4a 24px 42px, #f5f5f5 42px 48px);
+    position: sticky;
+    top: 0;
+    z-index: 90;
+}
+.xmas-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(90deg, rgba(198, 40, 40, 0.1), rgba(30, 138, 74, 0.12));
+    border: 1px solid rgba(30, 138, 74, 0.3);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin: 0 0 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+.xmas-snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(2.5px 2.5px at 45% 55%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(2px 2px at 75% 30%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(3px 3px at 85% 75%, rgba(255,255,255,0.5), transparent);
+}
+#app, nav {
+    position: relative;
+    z-index: 2;
+}
+nav {
+    position: fixed;
+}
 </style>
 </head>
 <body>
+<div class="xmas-garland" aria-hidden="true"></div>
+<div class="xmas-snow" aria-hidden="true"></div>
 <main id="app"></main>
 <nav id="nav"></nav>
 
@@ -495,7 +537,8 @@ function draw() {
 
         navEl.innerHTML = TABS.map(t => `<button class="${t[0] == tab ? 'on' : ''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
         const renderer = { calc: pCalc, shop: pShop, ca: pCa }[tab];
-        appEl.innerHTML = renderer ? renderer() : '<p>Loading...</p>';
+        const xmasBar = `<div class="xmas-banner"><span>🎄 Season's Greetings &amp; Happy Holidays!</span><span>❄️🎅✨</span></div>`;
+        appEl.innerHTML = xmasBar + (renderer ? renderer() : '<p>Loading...</p>');
         if (tab == 'calc') { cr(); tx(); tp(); mg(); calcItax(); calcTfsa(); }
     } catch (err) {
         document.body.innerHTML = `<div style="padding:20px;color:#c62828;background:#ffebee;border:1px solid #c62828;margin:20px;border-radius:8px;font-family:sans-serif;"><h3>Initialization Error:</h3><pre>${err.stack}</pre><button onclick="localStorage.clear();location.reload();" style="margin-top:10px;padding:8px 12px;">Reset Storage & Reload</button></div>`;
@@ -551,7 +594,7 @@ function setSys(s) {
 
 function pCalc() {
     const ks = Object.keys(U), g = U[cv.c][sys[0]];
-    return `<h1>🍁 Canadian Calculators & Tools</h1>
+    return `<h1>🎄🍁 Canadian Calculators & Tools</h1>
     <div class=seg><button class="${sys == 'metric' ? 'on' : ''}" onclick="setSys('metric')">Metric</button><button class="${sys == 'imperial' ? 'on' : ''}" onclick="setSys('imperial')">Imperial</button></div>
     <section class=card><h2>Unit converter</h2>
     <select onchange="cv.c=ks_[this.value];cv.u=0;draw()">${opts(ks, ks.indexOf(cv.c))}</select>
@@ -641,7 +684,7 @@ function calcTfsa() {
 
 /* ---------- ONTARIO SHOPPING TAX TRACKER ---------- */
 function pShop() {
-    return `<h1>🛒 Ontario Tax Hub</h1>
+    return `<h1>🛒🎄 Ontario Tax Hub</h1>
     <div class="tax-hub-card">
         <div class="status-badge"><span class="status-dot"></span> Migration Notice</div>
         <h2 style="font-size:20px;margin:0 0 10px;">Platform Migration in Progress</h2>
@@ -706,20 +749,14 @@ const P = {
     'Nunavut': ['Iqaluit', 'Rankin Inlet', 'Arviat']
 };
 
-// Verified Elections for December 2026 and all of 2027
+// Verified upcoming elections from December 15, 2026 onward (out-of-date past elections removed)
 const EL = [
-    ['C', 'Green Party of New Brunswick leadership convention', '2026-12-05'],
-    ['C', 'Six Canadian federal by-elections (ON, QC, SK)', '2026-12-07'],
     ['C', 'Parry Sound–Muskoka federal by-election (ON · earliest possible)', '2027-01-18'],
     ['C', 'Prince Edward Island general election (on or before)', '2027-10-04'],
     ['C', 'Manitoba general election', '2027-10-05'],
     ['C', 'Northwest Territories general election', '2027-10-05'],
     ['C', 'Alberta general election (on or before)', '2027-10-18'],
     ['C', 'Northwest Territories municipal elections', '2027-10-18'],
-    ['W', 'Gambia presidential election', '2026-12-05'],
-    ['W', 'Northern Cyprus parliamentary election', '2026-12-06'],
-    ['W', 'Fiji constitutional referendum (subject to parliamentary vote)', '2026-12-09'],
-    ['W', 'Transnistria presidential election', '2026-12-13'],
     ['W', 'Dominica general election', '2026-12-16'],
     ['W', 'South Sudan general election', '2026-12-22'],
     ['W', 'Serbia presidential election', '2026-12-27'],
@@ -753,7 +790,7 @@ const EL = [
     ['W', 'Switzerland federal election', '2027-10-24'],
     ['W', 'United States off-year gubernatorial & state elections', '2027-11-02']
 ];
-const BOC = ['2026-01-28', '2026-03-18', '2026-04-29', '2026-06-10', '2026-07-15', '2026-09-02', '2026-10-28', '2026-12-09'];
+const BOC = ['2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-14', '2027-09-01', '2027-10-27', '2027-12-08'];
 let ca = { c: 0, s: 0, y: 0, w: '1d' };
 
 const cC = i => { ca.c = i; ca.s = 0; ca.y = 0; draw(); },
@@ -770,7 +807,7 @@ function nextBoC() {
 
 function pCa() {
     const c = CATS[ca.c], w = ca.w;
-    let h = `<h1>🇨🇦 Canada Hub</h1>
+    let h = `<h1>🇨🇦🎄 Canada Hub</h1>
     <section class="card" style="padding:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <h2 style="margin:0;">At a Glance</h2>
@@ -808,14 +845,14 @@ function pCa() {
                 <div class="boc-rate-hero">
                     <div>
                         <small style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Target Overnight Rate</small>
-                        <div class="boc-rate-val">2.50%</div>
+                        <div class="boc-rate-val">2.75%</div>
                     </div>
-                    <span class="boc-rate-tag">+0.25% (Oct 28, 2026)</span>
+                    <span class="boc-rate-tag">+0.25% (Dec 9, 2026)</span>
                 </div>
                 <div class="res">
                     ${row('Next Rate Decision', nextBoC())}
-                    ${row('Current Bank Rate', '2.75%')}
-                    ${row('Deposit Rate', '2.45%')}
+                    ${row('Current Bank Rate', '3.00%')}
+                    ${row('Deposit Rate', '2.70%')}
                 </div>
                 <small style="margin-top:10px;">Updated daily to track official announcements. Verify on bankofcanada.ca.</small>
             </section>` +
@@ -857,31 +894,18 @@ function pCa() {
         const now = new Date();
         const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
         const twoMonthsMs = 60 * 864e5;
-        const ew = ca.w === '72h' ? '72h' : '1d';
         const unheldElections = EL.filter(e => e[0] === k && e[2] >= todayStr).sort((a, b) => a[2] < b[2] ? -1 : 1);
         
-        b = `<div class="seg"><button class="${ca.s == 0 ? 'on' : ''}" onclick="cS(0)">🇨🇦 Canada</button><button class="${ca.s == 1 ? 'on' : ''}" onclick="cS(1)">🌍 International</button></div>
-            <div class="seg"><button class="${ew == '1d' ? 'on' : ''}" onclick="cW('1d')">Last 24 h</button><button class="${ew == '72h' ? 'on' : ''}" onclick="cW('72h')">⏪ 72 h playback</button></div>
-            <section class="card"><h2>${ca.s ? 'International' : 'Canada'} · Upcoming 2026–2027 Elections</h2>` +
+        b = `<div class="seg"><button class="${ca.s == 0 ? 'on' : ''}" onclick="cS(0)">🇨🇦 Canada</button><button class="${ca.s == 1 ? 'on' : ''}" onclick="cS(1)">🌍 International</button></div>` +
+            `<section class="card"><h2>${ca.s ? 'International' : 'Canada'} · Upcoming 2026–2027 Elections</h2>` +
             (unheldElections.length ? unheldElections.map(e => {
                 const d = new Date(e[2] + 'T00:00:00');
                 const isNext2Mo = (d - now) <= twoMonthsMs;
                 const badge = isNext2Mo ? 'Imminent · Next 2 Mo' : 'Upcoming';
                 return `<div class="ev"><b>${e[1]}</b><em class="${isNext2Mo ? 'Upcoming' : ''}">${badge}</em><small>${d.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</small></div>`;
             }).join('') : `<p style="color:var(--mu);margin:0;font-size:14px;">No upcoming elections currently scheduled.</p>`) +
-            `<small style="margin-top:10px">Verified 2026–2027 schedule; check live feeds below for next-2-months coverage.</small></section>` +
-            (ca.s ? 
-                live('Gambia presidential election', 'Gambia presidential election Barrow Darboe', ew) +
-                live('Serbia snap presidential election', 'Serbia presidential election December 27 Saicic', ew) +
-                live('South Sudan & Fiji upcoming votes', 'South Sudan general election OR Fiji constitutional referendum', ew) +
-                live('Nigeria & Germany January 2027 elections', 'Nigeria 2027 general election OR Germany presidential election 2027', ew) +
-                live('Global elections & 2027 ballot watch', 'world elections 2027', ew)
-                : 
-                A('Elections Canada Official Portal', 'By-elections, voter registration & calendar', 'https://www.elections.ca') +
-                live('December 7 Canadian federal by-elections', 'Brantford-Brant South Laurier-Sainte-Marie Rosemont-La Petite-Patrie Yorkton-Melville by-election', ew) +
-                live('Parry Sound–Muskoka federal by-election', 'Parry Sound-Muskoka by-election', ew) +
-                live('NB Green Party leadership & Canadian provincial elections', 'New Brunswick Green leadership Megan Mitton OR Alberta Manitoba PEI election 2027', ew)
-            );
+            `<small style="margin-top:10px">Verified upcoming 2026–2027 election schedule.</small></section>` +
+            (ca.s ? '' : A('Elections Canada Official Portal', 'By-elections, voter registration & calendar', 'https://www.elections.ca'));
     } else if (c === 'Active Wars') {
         b = `<div class="seg"><button class="${ca.s == 0 ? 'on' : ''}" onclick="cS(0)">Strategic Updates</button><button class="${ca.s == 1 ? 'on' : ''}" onclick="cS(1)">Canadian Military</button></div>`;
         if (ca.s === 0) {
